@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaneSure claims assistant</title>
+<style>
+  :root { color-scheme: light dark;
+    --bg: light-dark(#f4f6f5, #121715); --card: light-dark(#fff, #1c2320); --line: light-dark(#d5dcd8, #34403a);
+    --text: light-dark(#17211c, #e8eeeb); --muted: light-dark(#56635c, #9fafa7); --accent: light-dark(#0b6b57, #4cc3a5);
+    --on-accent: light-dark(#fff, #08211a); --warn: light-dark(#a3340f, #ff9d78); }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  header, footer { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  footer { border: 0; border-top: 1px solid var(--line); }
+  .wrap { max-width: 820px; margin: 0 auto; width: 100%; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  label { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  select, input[type=text], button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  #uid { width: 110px; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { flex: 1; overflow-y: auto; padding: 16px; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; margin: 0 0 12px; border: 1px solid var(--line); background: var(--card); overflow-wrap: anywhere; }
+  .me { margin-left: auto; background: var(--accent); color: var(--on-accent); border: 0; width: fit-content; }
+  .text { white-space: pre-wrap; }
+  .declined { border-color: var(--warn); }
+  .tag { color: var(--warn); font-weight: 600; font-size: 14px; }
+  .src { font-size: 14px; color: var(--muted); margin: 8px 0 0; border-top: 1px solid var(--line); padding-top: 8px; }
+  .src ul { margin: 2px 0 0; padding-left: 20px; }
+  .again { font-size: 14px; padding: 4px 10px; margin-top: 8px; }
+  #q { flex: 1; min-width: 160px; }
+  #mic, #send { font-weight: 600; }
+  #send { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  #mic.on { background: var(--warn); color: var(--bg); border-color: transparent; }
+  #status { font-size: 14px; color: var(--muted); min-height: 21px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>LaneSure claims assistant</h1>
+  <div class="row">
+    <label>Signed in as
+      <select id="role">
+        <option value="claims_executive">Claims executive</option>
+        <option value="claims_manager">Claims manager</option>
+        <option value="customer">Customer</option>
+      </select></label>
+    <label>ID <input type="text" id="uid" value="ST-003" autocomplete="off"></label>
+    <label>Speech
+      <select id="lang">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">Hindi / Hinglish</option>
+      </select></label>
+    <label><input type="checkbox" id="auto" checked> Send when I stop talking</label>
+    <label><input type="checkbox" id="speak" checked> Read answers aloud</label>
+    <button id="new" type="button">New chat</button>
+  </div>
+</div></header>
+<main><div class="wrap" id="log" aria-live="polite"></div></main>
+<footer><div class="wrap">
+  <form class="row" id="form">
+    <button id="mic" type="button" aria-pressed="false">🎤 Speak</button>
+    <input type="text" id="q" placeholder="Ask about a policy, claim or garage" aria-label="Your question" autocomplete="off">
+    <button id="send">Send</button>
+  </form>
+  <p id="status" role="status"></p>
+</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const DEFAULT_ID = { claims_executive: "ST-003", claims_manager: "ST-031", customer: "CU-12225" };
+let conversation, busy = false, listening = false, rec = null;
+
+const say = text => { $("status").textContent = text; };
+
+function el(tag, cls, text) {           // textContent only: answers and sources are data, never HTML
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function add(node) { $("log").append(node); node.scrollIntoView({ block: "end" }); }
+
+function newChat() {
+  window.speechSynthesis?.cancel();
+  if (listening) rec.abort();
+  conversation = "web-" + crypto.getRandomValues(new Uint32Array(2)).join("-");
+  $("log").replaceChildren();
+  $("q").value = "";
+  say("Type a question, or press Speak.");
+}
+
+// Speech engines drop the hyphens in record numbers: "CL 26 000 1231" must become "CL-26-0001231".
+function fixIds(t) {
+  const digits = s => s.replace(/\D/g, "");
+  return t
+    .replace(/\bc[\s.-]*l[\s.-]*2[\s-]*6((?:[\s-]*\d){7})(?!\d)/gi, (_, n) => "CL-26-" + digits(n))
+    .replace(/\bl[\s.-]*s[\s.-]*p[\s.-]*c[\s.-]*2[\s-]*6((?:[\s-]*\d){6})(?!\d)/gi, (_, n) => "LS-PC-26-" + digits(n))
+    .replace(/\bg[\s-]*(\d{3})(?!\d)/gi, "G-$1");
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+  const voice = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-") === lang);
+  // Short sentences: some browsers cut off a long utterance.
+  for (const part of text.replace(/[*#`]/g, "").split(/(?<=[.!?।])\s+|\n+/)) {
+    if (!part.trim()) continue;
+    const u = new SpeechSynthesisUtterance(part.trim());
+    u.lang = lang;
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
+}
+
+function showAnswer(r) {
+  const box = el("div", "msg" + (r.refused ? " declined" : ""));
+  if (r.refused) box.append(el("div", "tag", "Declined"));
+  box.append(el("div", "text", r.answer));
+  if (r.sources?.length) {
+    const src = el("div", "src", "Sources"), ul = el("ul");
+    r.sources.forEach(s => ul.append(el("li", "", s)));
+    src.append(ul);
+    box.append(src);
+  }
+  if (window.speechSynthesis) {
+    const b = el("button", "again", "🔊 Read aloud");
+    b.type = "button";
+    b.onclick = () => speak(r.answer);
+    box.append(b);
+  }
+  add(box);
+  if ($("speak").checked) speak(r.answer);
+}
+
+async function send() {
+  const question = fixIds($("q").value.trim()), id = $("uid").value.trim();
+  if (!question || busy) return;
+  if (!id) { say("Enter a customer or staff ID first."); $("uid").focus(); return; }
+  if (listening) rec.abort();
+  window.speechSynthesis?.cancel();
+  busy = $("send").disabled = $("mic").disabled = true;
+  const asked = conversation;
+  add(el("div", "msg me", question));
+  $("q").value = "";
+  say("Looking through LaneSure's records…");
+  try {
+    const res = await fetch("ask", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, user: { id, role: $("role").value }, conversation_id: conversation }),
+      signal: AbortSignal.timeout(65000),
+    });
+    if (!res.ok) throw new Error("the server returned error " + res.status);
+    const data = await res.json();
+    if (asked === conversation) { showAnswer(data); say(""); }   // ignore a reply to a chat that was cleared
+  } catch (e) {
+    if (asked === conversation) {
+      $("q").value = question;
+      say("No answer: " + (e.name === "TimeoutError" ? "it took longer than 65 seconds" : e.message) + ". Press Send to try again.");
+    }
+  } finally {
+    busy = $("send").disabled = false;
+    $("mic").disabled = !rec;
+  }
+}
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  rec = new Recognition();
+  rec.interimResults = true;
+  let final = "", problem = "";
+  const setMic = on => {
+    listening = on;
+    $("mic").classList.toggle("on", on);
+    $("mic").setAttribute("aria-pressed", on);
+    $("mic").textContent = on ? "■ Stop" : "🎤 Speak";
+  };
+  rec.onstart = () => { final = problem = ""; setMic(true); say("Listening…"); };
+  rec.onresult = e => {
+    const all = [...e.results];
+    $("q").value = fixIds(all.map(r => r[0].transcript).join(" ").replace(/\s+/g, " ").trim());
+    if (all.every(r => r.isFinal)) final = $("q").value;
+  };
+  rec.onerror = e => {
+    problem = { "not-allowed": "Microphone access is blocked. Allow it in the browser's site settings.",
+      "service-not-allowed": "This browser does not allow speech recognition. Use Chrome or Edge.",
+      "no-speech": "I did not hear anything. Press Speak and try again.",
+      "audio-capture": "No microphone was found.",
+      "network": "Speech recognition could not be reached. Check the connection, or type the question.",
+      "aborted": " " }[e.error] || "Speech recognition failed (" + e.error + "). You can type instead.";
+  };
+  rec.onend = () => {
+    setMic(false);
+    if (problem) { if (!busy) say(problem.trim()); }
+    else if (final && $("auto").checked) send();
+    else say(final ? "Check the text, then press Send." : "I did not catch that. Press Speak and try again.");
+  };
+  $("mic").onclick = () => {
+    if (listening) return rec.stop();
+    window.speechSynthesis?.cancel();       // so the microphone does not hear the answer
+    rec.lang = $("lang").value;
+    try { rec.start(); } catch { say("The microphone is still closing. Try again in a moment."); }
+  };
+} else {
+  $("mic").disabled = true;
+  $("mic").title = "Voice input needs Chrome or Edge";
+}
+
+$("form").onsubmit = e => { e.preventDefault(); send(); };
+$("new").onclick = newChat;
+$("role").onchange = () => { $("uid").value = DEFAULT_ID[$("role").value]; newChat(); };
+$("uid").onchange = newChat;
+window.speechSynthesis?.getVoices();        // some browsers load voices only after the first call
+newChat();
+if (!Recognition) say("Voice input needs Chrome or Edge. You can still type.");
+</script>
+</body>
+</html>

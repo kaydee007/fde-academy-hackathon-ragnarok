@@ -1,0 +1,61 @@
+# Evaluation
+
+## Scorecard
+
+[Points by level from SCORECARD.md, made against the live URL.]
+
+On a laptop, over HTTP, with no language model available: 110 of 110 checked points, 8 to 52 ms per answer. Read this with care: the kit publishes its questions and key, and we could see both while building. The rewording test below says more about new questions.
+
+## Retrieval
+
+`python eval/retrieval.py` runs 30 questions, each with the file and clause that decide it. It checks search alone, with no language model.
+
+| Set-up | First result | First five |
+|---|---|---|
+| Keyword search (BM25) | 13 of 30 | 23 of 30 |
+| Meaning search (vectors) | 14 of 30 | 26 of 30 |
+| Both, fused | 14 of 30 | 27 of 30 |
+| **Both, fused, after the metadata filter (used)** | **22 of 30** | **29 of 30** |
+
+Set-up used, first five, by kind of source: wordings 11 of 11, add-ons 2 of 2, manual 4 of 5, SOP 4 of 4, circulars 4 of 4, bulletins 1 of 1, rates 2 of 2, grievance policy 1 of 1.
+
+By file format: text PDF 22 of 23, Word 4 of 4, scanned PDF 1 of 1, spreadsheet 1 of 1, plain text 1 of 1. The last three have one question each, so they show only that the path works. Field notes, letters, chats and recordings are found by claim number and not by search, so they are covered by the kit scenarios and not by this table.
+
+The miss: "A car has run far more kilometres than usual. Who must see the claim first?" should find manual section 4.6 on high-use vehicles. When a claim number is given, the referral check covers this rule.
+
+## Our own tests
+
+61 questions in `eval/questions.jsonl`: rewordings, Hinglish, follow-ups, access attempts, other claims, and things the data does not answer. Expected answers were taken from the documents and the database.
+
+```bash
+python eval/run_local.py eval/questions.jsonl eval/key.jsonl    # our 61 questions
+python eval/run_local.py                                        # the 53 kit questions
+python eval/test_rules.py                                       # rules, and all 815 stored payouts
+```
+
+The first run got 48 of 61. The final run got 61, after we fixed what those failures showed, so 61 is no longer a result on unseen questions. One of the 13 failures was partly our own mistake: the key expected the wrong approver, and we corrected the key.
+
+## One improvement you can measure
+
+| What changed | Before | After | Kept? |
+|---|---|---|---|
+| Metadata filter before hybrid search | clause first in 14 of 30 | 22 of 30 | Yes |
+| Loosened routing checks, better fallback and one new skill | 48 of 61 own questions | 61 of 61 | Yes |
+
+## Changed data
+
+With a copy of the data in which claims, part costs and labour rates were changed and three documents removed, the answers followed: 70 waiting claims became 60, a payout was recalculated, the labour rate doubled, and the photo limit went back to the older ₹50,000 rule when its circular was gone.
+
+## With a language model
+
+With Gemini connected, the kit questions score 53 of 53 and our own 61 of 61. Most of them are answered by code, so only a few reach the model. We therefore also asked eight new document questions and read the answers: all three Gemini models in the chain gave sound answers and did not guess on the two that the data does not cover. Most took 1 to 3 seconds, the slowest 8. When a model is overloaded the next one is tried, and the slowest answer we saw in that case took 16 seconds.
+
+| Model | Result on the free tier on 19 December |
+|---|---|
+| `gemini-flash-lite-latest` (used first) | Fast, with an occasional overload error |
+| `gemini-3-flash-preview`, `gemini-3.1-flash-lite` (backups) | Fast |
+| `gemini-flash-latest` | Timed out or failed on nearly every call, so it was dropped |
+
+## Not measured
+
+Answer time on the live service, and speech recognition accuracy. [Update after deployment.]

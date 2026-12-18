@@ -1,0 +1,10 @@
+# Keys and local clutter never go into the container or to the cloud build
+.env
+**/.env
+.git
+**/__pycache__
+**/.cache
+venv
+.venv
+answers.jsonl
+*.log

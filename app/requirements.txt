@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+langgraph
+langchain-openai
+chromadb
+fastembed
+rank-bm25
+pymupdf
+cryptography
+openpyxl
+faster-whisper
+rapidocr-onnxruntime
