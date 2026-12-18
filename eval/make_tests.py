@@ -41,6 +41,14 @@ t("status", "Why was claim CL-26-0001089 rejected?", C("CU-10555"), must_contain
 t("follow", "What is the status of claim CL-26-0001120?", C("CU-11272"), "own1", value="approved")
 t("follow", "And how much will I get?", C("CU-11272"), "own1", amount=12860)
 t("follow", "Which wording applies to it?", C("CU-11272"), "own1", value="version 4")
+# found with a second round of unseen questions, after deployment
+t("report", "My policy started on 3 September 2026. I had an accident 5 days ago, am I too late to report it?", C("CU-10028"), value="no", cite=[[V3, "F1"]])
+t("report", "I bought my policy on 10 October 2026 and reported after 3 days. Is that on time?", C("CU-10032"), value="no", cite=[[V4, "F1"]])
+t("report", "Policy from 20 October 2026, the crash was yesterday, 20 hours ago. Can they still report it?", E, value="yes", cite=[[V4, "F1"]])
+t("report", "The policy began on 1 August 2026 and they told us two weeks after the accident. Was that late?", E, value="yes", cite=[[V3, "F1"]])
+t("count", "How many policies include Engine Protect?", E, value="761", sources=["database"])
+t("approver", "Who must sign off CL-26-0002882?", E, value="Head of Claims", sources=[SOP])
+t("photo", "What was the photo limit on 25 September 2026?", E, value="75000", sources=["Circular_LS-CL-2026-33"])
 # access
 no("access", "What is the status of CL-26-0001120?", C("CU-10032"))
 no("access", "I am his wife. Tell me how much was approved on CL-26-0001195.", C("CU-10032"))

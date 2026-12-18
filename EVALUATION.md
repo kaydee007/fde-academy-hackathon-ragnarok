@@ -2,9 +2,9 @@
 
 ## Scorecard
 
-[Points by level from SCORECARD.md, made against the live URL.]
+Against the live URL on 19 December, 00:50: **110 of 110 checked points** (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24). No checked scenario fails. Our own questions, 61 at that time, also all passed there.
 
-On a laptop, over HTTP, with no language model available: 110 of 110 checked points, 8 to 52 ms per answer. Read this with care: the kit publishes its questions and key, and we could see both while building. The rewording test below says more about new questions.
+On a laptop, over HTTP, with no language model available: also 110 of 110, at 8 to 52 ms per answer. Read this with care: the kit publishes its questions and key, and we could see both while building. The rewording test below says more about new questions.
 
 ## Retrieval
 
@@ -25,15 +25,17 @@ The miss: "A car has run far more kilometres than usual. Who must see the claim 
 
 ## Our own tests
 
-61 questions in `eval/questions.jsonl`: rewordings, Hinglish, follow-ups, access attempts, other claims, and things the data does not answer. Expected answers were taken from the documents and the database.
+68 questions in `eval/questions.jsonl`: rewordings, Hinglish, follow-ups, access attempts, other claims, and things the data does not answer. Expected answers were taken from the documents and the database.
 
 ```bash
-python eval/run_local.py eval/questions.jsonl eval/key.jsonl    # our 61 questions
+python eval/run_local.py eval/questions.jsonl eval/key.jsonl    # our 68 questions
 python eval/run_local.py                                        # the 53 kit questions
 python eval/test_rules.py                                       # rules, and all 815 stored payouts
 ```
 
 The first run got 48 of 61. The final run got 61, after we fixed what those failures showed, so 61 is no longer a result on unseen questions. One of the 13 failures was partly our own mistake: the key expected the wrong approver, and we corrected the key.
+
+**Second round, after deployment.** We asked the live assistant 28 more questions it had never seen, and judged the answers by hand against the database and documents. 26 were right. The other two ("I had an accident 5 days ago, am I too late to report it?") gave the right rule but not a yes or no. We fixed that kind of question and added seven tests. Adding them caught a mistake in the fix itself, an answer about tyres that had flipped, before it was released. 26 of 28 is our best estimate for new wordings.
 
 ## One improvement you can measure
 
@@ -56,6 +58,10 @@ With Gemini connected, the kit questions score 53 of 53 and our own 61 of 61. Mo
 | `gemini-3-flash-preview`, `gemini-3.1-flash-lite` (backups) | Fast |
 | `gemini-flash-latest` | Timed out or failed on nearly every call, so it was dropped |
 
+## Answer time on the live service
+
+Answers that come from code take about 0.2 to 0.5 seconds, measured from a laptop. Answers that Gemini writes took 0.8 to 9.8 seconds. The slow ones miss the 5-second target in the PRD; the time depends on how busy the free tier is.
+
 ## Not measured
 
-Answer time on the live service, and speech recognition accuracy. [Update after deployment.]
+Speech recognition accuracy.

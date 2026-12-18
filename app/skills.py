@@ -13,7 +13,7 @@ from guardrails import CLAIM_ID, POLICY_ID, SAY, digits
 from rules import amount, rx
 
 YES_NO = re.compile(r"^\W*(and |so |but |then )?(is|are|do|does|did|can|could|will|would|has|have|was|were|should|must|am|kya)\b|"
-                    r"\b(right|correct|true)\s*\?\s*$|, (is|does|do|can|will|should) (it|they|this|that|i)\b", re.I)
+                    r"\b(right|correct|true)\s*\?\s*$|[.,;] *(so )?(is|does|do|can|will|should|am|was|did|are) (it|they|this|that|i|we|he|she)\b", re.I)
 OPEN = ("intimated", "surveyed", "assessed", "approved", "referred")
 STATUS = {"intimated": "reported, with the survey still to be done", "surveyed": "surveyed, with the assessment pending",
           "assessed": "assessed, with the payable amount not yet approved", "approved": "approved, with the payment pending",
@@ -111,7 +111,7 @@ class Ask:
                 return part, self.rules.parts[part]
         for word, m in (("bumper", "plastic"), ("headlamp|headlight", "plastic"), ("tail ?l(amp|ight)", "plastic"), ("mirror", "plastic"),
                         ("fog ?l(amp|ight)", "plastic"), ("spoiler|body kit", "fibreglass"), ("fibre ?glass|fiber ?glass", "fibreglass"),
-                        ("wind ?(shield|screen)|window|glass", "glass"), ("tyres?|tires?|tubes?", "tyre"), ("batter", "battery"),
+                        ("wind ?(shield|screen)|window|glass", "glass"), ("tyres?|tires?|tubes?", "tyre"), ("batter(?:y|ies)", "battery"),
                         ("door|bonnet|hood|fender|radiator", "metal"), ("plastic|nylon", "plastic"), ("rubber|carpet|wiring", "rubber"),
                         ("metal|steel", "metal")):
             m1 = re.search(rf"\b({word})", self.low)
@@ -592,10 +592,11 @@ def labour_rate(a):
 
 # ---------- rules with a number in them ----------
 
-@skill("report_by", r"report|intimat|inform|notify|\btell\b|\bbata|deadline|register", [
+@skill("report_by", r"report|intimat|inform|notify|\btell\b|\btold\b|too late|that late|on time|\bbata|deadline|register", [
     "Under the current private car wording, how soon after a loss must an own-damage claim be intimated?", "How many days do I have to report a claim?",
     "What is the time limit for reporting an accident?", "How long can I wait before telling LaneSure about an accident?", "By when must a claim be reported?",
-    "Accident ke kitne din baad tak claim report kar sakte hain?", "The FAQ says I have 7 days to report. Is that right?"])
+    "Accident ke kitne din baad tak claim report kar sakte hain?", "The FAQ says I have 7 days to report. Is that right?",
+    "My accident was some days ago, am I too late to report it?", "The customer told us a week after the accident. Was that late?"])
 def report_by(a):
     if a.claim and not a.has(r"how (many|long|soon)|limit|deadline|by when|kitne"):
         return None
@@ -607,10 +608,18 @@ def report_by(a):
         others = {x["limit"] for x in a.rules.wordings.values()} - {w["limit"]}
         if others and a.who.staff:
             text += " The policy start date decides the wording: " + "; ".join(f"version {v}, from {nice(x['start'])}: {x['limit']}" for v, x in sorted(a.rules.wordings.items())) + "."
-    said = a.has(r"(\d+) ?(days?|hours?)\b") if a.yes_no else None
+    said = a.has(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten) ?(days?|hours?|weeks?)\b") if a.yes_no else None
     if said:
-        ok = int(said[1]) / (24 if said[2].lower().startswith("h") else 1) <= w["limit_days"]
-        same = f"{said[1]} {said[2].rstrip('sS')}s".lower() == w["limit"]
+        n = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}.get(said[1].lower()) or int(said[1])
+        unit = said[2].lower()[0]
+        ok = n * {"h": 1 / 24, "d": 1, "w": 7}[unit] <= w["limit_days"]
+        if a.has(r"\blate\b|on time|in time|\bago\b|still (report|claim|inform|intimate|tell)"):   # how long it took, not what the rule is
+            v = yes(not ok if a.has(r"\blate\b") else ok)
+            relief = " A relief circular can allow longer for some flood losses." if a.has(r"flood|rain|water") else ""
+            return reply(f"{v.capitalize()}. {said[0]} is {'within' if ok else 'past'} the limit. The limit is {w['limit']} from the loss, under clause F1 of "
+                         f"wording version {w['version']}." + ("" if ok else " Report it anyway: a late claim goes to a Claims Manager, who may accept the delay.") + relief,
+                         v, [f"{w['file']}, clause F1"] + (["database: policies"] if rec else []))
+        same = f"{n} {said[2].rstrip('sS')}s".lower() == w["limit"]
         v = yes(same if a.has(r"right|correct|true|says") else ok)
         return reply(f"{v.capitalize()}. {text}", v, [f"{w['file']}, clause F1"])
     return reply(text, w["limit"], [f"{w['file']}, clause F1"] + (["database: policies"] if rec else []))
@@ -650,7 +659,9 @@ def depreciation(a):
                f"Nil Depreciation does not cover tyres, tubes or batteries, so {part} still loses {rate}%.")
         srcs = [R.addon_src["covered" if covered else "excluded"], src]
         if a.yes_no and not a.has(r"kitna|how much|what"):
-            v = yes(covered if a.has(r"remove|waive|cover|cancel|free|without|exempt|full|save|avoid") else not covered)
+            # "zero dep cover" names the add-on; only the verb says which way the question points
+            verb = re.sub(r"(nil|zero)[ -]?dep\w*( add-?on)?( cover)?", "", a.low)
+            v = yes(covered if re.search(r"remove|waive|cover|cancel|free|without|exempt|full|save|avoid", verb) else not covered)
             return reply(f"{v.capitalize()}. {why}", v, srcs)
         return reply(why, "0%" if covered else f"{rate}%", srcs)
     basis = "the rate card for policies from that date" if "Rate_Card" in src or "paragraph" in src else f"Schedule A of wording version {w['version']}"
