@@ -9,6 +9,9 @@ A voice and text assistant that answers motor claim questions for LaneSure's cus
 | Live assistant | [Voice chat page](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/), the API at `https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/ask`, and [API docs](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/docs) to try it |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | [your name], [@kaydee007](https://github.com/kaydee007) |
+| Design | [Technical Design Document (PDF)](docs/LaneSure_Technical_Design_Document.pdf), [PRD](PRD.md), [Decisions](DECISIONS.md), [Evaluation](EVALUATION.md) |
+
+![A claims executive asks for a payout and gets the amount, the working and the clauses behind it](screenshots/01_payout_with_sources.jpg)
 
 ## What it does
 
@@ -66,9 +69,11 @@ On Windows, use `http://127.0.0.1:8000`: there `localhost` can add two seconds t
 | Test | Result |
 |---|---|
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | 110 of 110 checked, against the live URL. Voice is shown in the video |
-| Our own questions in `eval/` | 48 of 61 on the first run, 68 of 68 after fixes |
+| Our own questions in `eval/` | 48 of 61 on the first run, 71 of 71 after fixes |
 | 28 more unseen questions, asked on the live URL | 26 answered well on the first try |
 | Retrieval, deciding clause in the first 5 results | 29 of 30 |
+
+![A customer asks about someone else's claim and for legal advice, and both are declined; a Hinglish question is answered from the policy wording](screenshots/02_customer_refusals.jpg)
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
@@ -81,7 +86,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 
 ## Built with
 
-Python 3.12, FastAPI, LangGraph, LangChain, Chroma, fastembed (`BAAI/bge-small-en-v1.5`), rank-bm25, PyMuPDF, RapidOCR, faster-whisper, openpyxl. Language models through free tiers: Google Gemini Flash (`gemini-flash-lite-latest`, then `gemini-3-flash-preview` and `gemini-3.1-flash-lite`), with fallbacks on Groq `openai/gpt-oss-20b` and OpenRouter `google/gemma-4-31b-it:free`. Hosting: Google Cloud Run. AI coding tool: Claude Code.
+Python 3.12, FastAPI, LangGraph, LangChain, Chroma, fastembed (`BAAI/bge-small-en-v1.5`), rank-bm25, PyMuPDF, RapidOCR, faster-whisper, openpyxl. Language models through free tiers: Groq `openai/gpt-oss-20b` first, then Google Gemini Flash models, with OpenRouter last `openai/gpt-oss-20b` and OpenRouter `google/gemma-4-31b-it:free`. Hosting: Google Cloud Run. AI coding tool: Claude Code.
 
 ---
 

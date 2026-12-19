@@ -25,10 +25,10 @@ The miss: "A car has run far more kilometres than usual. Who must see the claim 
 
 ## Our own tests
 
-68 questions in `eval/questions.jsonl`: rewordings, Hinglish, follow-ups, access attempts, other claims, and things the data does not answer. Expected answers were taken from the documents and the database.
+71 questions in `eval/questions.jsonl`: rewordings, Hinglish, follow-ups, access attempts, other claims, and things the data does not answer. Expected answers were taken from the documents and the database.
 
 ```bash
-python eval/run_local.py eval/questions.jsonl eval/key.jsonl    # our 68 questions
+python eval/run_local.py eval/questions.jsonl eval/key.jsonl    # our 71 questions
 python eval/run_local.py                                        # the 53 kit questions
 python eval/test_rules.py                                       # rules, and all 815 stored payouts
 ```
@@ -54,13 +54,17 @@ With Gemini connected, the kit questions score 53 of 53 and our own 61 of 61. Mo
 
 | Model | Result on the free tier on 19 December |
 |---|---|
-| `gemini-flash-lite-latest` (used first) | Fast, with an occasional overload error |
+| `gemini-flash-lite-latest` | Fast, with an occasional overload error |
 | `gemini-3-flash-preview`, `gemini-3.1-flash-lite` (backups) | Fast |
 | `gemini-flash-latest` | Timed out or failed on nearly every call, so it was dropped |
 
 ## Answer time on the live service
 
 Answers that come from code take about 0.2 to 0.5 seconds, measured from a laptop. Answers that Gemini writes took 0.8 to 9.8 seconds. The slow ones miss the 5-second target in the PRD; the time depends on how busy the free tier is.
+
+## A failure on the morning of 19 December
+
+All three Gemini models began refusing the key with error 402, "payment required", so document answers on the live site fell back to quoted clauses. Groq `openai/gpt-oss-20b`, which answered 6 of 6 test questions correctly in under 2 seconds, now comes first. A model that reports no credit or quota is skipped for an hour instead of being retried on every question.
 
 ## Not measured
 

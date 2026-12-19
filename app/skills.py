@@ -49,6 +49,10 @@ class Ask:
         self.claim, self.policy, self.letter = claim, policy, letter
         self.low = question.lower()
         self.yes_no = bool(YES_NO.search(question))
+        # A question that states its own policy date or wording version is not about the claim remembered from earlier in the chat.
+        if (claim or policy) and not CLAIM_ID.search(question) and not POLICY_ID.search(question) and (
+                (self.day and self.has(r"polic|start|issued|renew|commenc|bought")) or self.has(r"\b(?:version|wording v) ?[345]\b")):
+            self.claim = self.policy = self.letter = None
 
     def has(self, pattern):
         return re.search(pattern, self.q, re.I)

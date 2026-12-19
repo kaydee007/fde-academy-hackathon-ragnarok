@@ -53,7 +53,10 @@ class LLM:
                     self._save()
                     return out
             except Exception as e:
-                self.rest[model] = time.time() + (60 if "Timeout" in type(e).__name__ else 10)    # a slow model rests longer
+                out = str(e)
+                # no credit or no quota left: leave it alone for an hour; a slow model for a minute; anything else briefly
+                self.rest[model] = time.time() + (3600 if re.search(r"\b(402|403)\b|quota|exhausted|per-day", out, re.I)
+                                                  else 60 if "Timeout" in type(e).__name__ else 10)
                 print(f"model {model} failed: {type(e).__name__}")
         return None
 
