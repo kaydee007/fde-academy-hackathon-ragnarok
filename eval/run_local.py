@@ -1,7 +1,7 @@
 """Runs a question file against the assistant in this process and scores it with tools/score.py.
 
     python eval/run_local.py                                   the 53 kit questions
-    python eval/run_local.py eval/questions.jsonl eval/key.jsonl   our own
+    python eval/run_local.py eval/questions.jsonl eval/key.jsonl   my own
 """
 import json
 import os

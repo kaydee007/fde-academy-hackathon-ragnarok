@@ -1,4 +1,4 @@
-﻿"""Writes eval/questions.jsonl and eval/key.jsonl: our own reworded and new questions, in the kit's format."""
+﻿"""Writes eval/questions.jsonl and eval/key.jsonl: my own reworded and new questions, in the kit's format."""
 import json
 E, M = {"id": "ST-003", "role": "claims_executive"}, {"id": "ST-031", "role": "claims_manager"}
 C = lambda n: {"id": n, "role": "customer"}

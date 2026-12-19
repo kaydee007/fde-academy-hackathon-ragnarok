@@ -2,7 +2,7 @@
 
 One for each of the 44 checked scenarios, taken from the live chat page on 19 December 2026 in a single run that finished at 08:14. "Expected" is the kit's own description of a good reply. E3 and E7 have two images because two different people ask. The same replies, scored with the official scorer, gave the 110 of 110 in [SCORECARD.md](../SCORECARD.md).
 
-## Failures we fixed
+## Failures I fixed
 
 **A follow-up reused the wrong policy.** The second question gives its own policy date, but the assistant answered for the claim asked about before it: 48 hours instead of 7 days.
 

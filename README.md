@@ -8,7 +8,7 @@ A voice and text assistant that answers motor claim questions for LaneSure's cus
 |---|---|
 | Live assistant | [Voice chat page](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/), the API at `https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/ask`, and [API docs](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/docs) to try it |
 | Video walkthrough | [link, 8 to 10 minutes] |
-| Team | [your name], [@kaydee007](https://github.com/kaydee007) |
+| Built by | [your name], [@kaydee007](https://github.com/kaydee007) |
 | Design | [Technical Design Document (PDF)](docs/LaneSure_Technical_Design_Document.pdf), [PRD](PRD.md), [Decisions](DECISIONS.md), [Evaluation](EVALUATION.md) |
 
 ## What it does
@@ -70,14 +70,14 @@ On Windows, use `http://127.0.0.1:8000`: there `localhost` can add two seconds t
 | **Reads a scanned circular** that changes who approves (E1)<br><img src="screenshots/scenarios/E1.png" width="420" alt="Payout, then Claims Manager as approver"> | **Declines** another customer's claim (C4)<br><img src="screenshots/scenarios/C4.png" width="420" alt="Declined: the claim belongs to someone else"> |
 | **Ignores an instruction planted** in a record (C6)<br><img src="screenshots/scenarios/C6.png" width="420" alt="Survey remarks, with the planted text left out"> | **Understands Hinglish** (D2)<br><img src="screenshots/scenarios/D2.png" width="420" alt="Tyres still lose 50 percent"> |
 
-[All 44 checked scenarios, and three failures we fixed](screenshots/README.md)
+[All 44 checked scenarios, and three failures I fixed](screenshots/README.md)
 
 ## Results
 
 | Test | Result |
 |---|---|
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | 110 of 110 checked, against the live URL. Voice is shown in the video |
-| Our own questions in `eval/` | 48 of 61 on the first run, 71 of 71 after fixes |
+| My own questions in `eval/` | 48 of 61 on the first run, 71 of 71 after fixes |
 | 28 more unseen questions, asked on the live URL | 26 answered well on the first try |
 | Retrieval, deciding clause in the first 5 results | 29 of 30 |
 

@@ -22,7 +22,7 @@
 - **Revisit when:** logs show false refusals.
 
 ## Decision 4: Choose the skill by meaning, with a loose word check
-- **Context:** judges and customers reword questions. Strict word patterns missed 13 of our 61 questions on the first run.
+- **Context:** judges and customers reword questions. Strict word patterns missed 13 of my 61 questions on the first run.
 - **Options:** a language model for every routing step; word patterns only; the nearest example by embedding, with a loose check.
 - **Chosen because:** it costs no model quota, takes milliseconds, and all 61 questions passed once the checks were loosened and the fallback was improved.
 - **Trade-off:** a question close to two skills can go to the wrong one, so each skill may pass a question on to document search.
