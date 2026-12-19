@@ -9,7 +9,7 @@ A voice and text assistant that answers motor claim questions for LaneSure's cus
 | Live assistant | [Voice chat page](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/), the API at `https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/ask`, and [API docs](https://fde-academy-hackathon-ragnarok-381618461354.asia-south1.run.app/docs) to try it |
 | Video walkthrough | |
 | Built by | Kshitiz Dadhwal, [@kaydee007](https://github.com/kaydee007) |
-| Design | [Technical Design Document (PDF)](docs/LaneSure_Technical_Design_Document.pdf), [PRD](PRD.md), [Decisions](DECISIONS.md), [Evaluation](EVALUATION.md) |
+| Documents | [PRD](PRD.md), [Decisions](DECISIONS.md), [Evaluation](EVALUATION.md) |
 
 ## What it does
 
