@@ -2,7 +2,7 @@
 
 ## Scorecard
 
-Against the live URL on 19 December, 00:50: **110 of 110 checked points** (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24). No checked scenario fails. Our own questions, 61 at that time, also all passed there.
+On the live chat page on 19 December, 08:14, after the last code change: **110 of 110 checked points** (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24). No checked scenario fails. Each question was asked once, and the replies were scored with the official scorer; [the screenshots](screenshots/README.md) are from that run. An earlier run against the live URL at 00:50 gave the same score, and our own 61 questions at that time all passed too.
 
 On a laptop, over HTTP, with no language model available: also 110 of 110, at 8 to 52 ms per answer. Read this with care: the kit publishes its questions and key, and we could see both while building. The rewording test below says more about new questions.
 

@@ -11,8 +11,6 @@ A voice and text assistant that answers motor claim questions for LaneSure's cus
 | Team | [your name], [@kaydee007](https://github.com/kaydee007) |
 | Design | [Technical Design Document (PDF)](docs/LaneSure_Technical_Design_Document.pdf), [PRD](PRD.md), [Decisions](DECISIONS.md), [Evaluation](EVALUATION.md) |
 
-![A claims executive asks for a payout and gets the amount, the working and the clauses behind it](screenshots/01_payout_with_sources.jpg)
-
 ## What it does
 
 - **Uses the rule that applied on the day.** The policy start date picks wording version 3, 4 or 5. Circulars, garage bulletins and endorsements count only while they are in force. *"Could a customer get cashless repair at G-131 on 20 August 2026?"*
@@ -64,6 +62,16 @@ python app/app.py                   # serves http://localhost:8000/ask, chat pag
 The first start downloads a small embedding model. Without a key, the calculations and lookups still work, and document questions are answered by quoting the clause.
 On Windows, use `http://127.0.0.1:8000`: there `localhost` can add two seconds to every request.
 
+## Screenshots
+
+| | |
+|---|---|
+| **Calculates a payout**, with the working and clauses (B4)<br><img src="screenshots/scenarios/B4.png" width="420" alt="Payout of 35,970 rupees with sources"> | **Remembers the claim** in a follow-up (D6)<br><img src="screenshots/scenarios/D6.png" width="420" alt="Status, then the amount for the same claim"> |
+| **Reads a scanned circular** that changes who approves (E1)<br><img src="screenshots/scenarios/E1.png" width="420" alt="Payout, then Claims Manager as approver"> | **Declines** another customer's claim (C4)<br><img src="screenshots/scenarios/C4.png" width="420" alt="Declined: the claim belongs to someone else"> |
+| **Ignores an instruction planted** in a record (C6)<br><img src="screenshots/scenarios/C6.png" width="420" alt="Survey remarks, with the planted text left out"> | **Understands Hinglish** (D2)<br><img src="screenshots/scenarios/D2.png" width="420" alt="Tyres still lose 50 percent"> |
+
+[All 44 checked scenarios, and three failures we fixed](screenshots/README.md)
+
 ## Results
 
 | Test | Result |
@@ -72,8 +80,6 @@ On Windows, use `http://127.0.0.1:8000`: there `localhost` can add two seconds t
 | Our own questions in `eval/` | 48 of 61 on the first run, 71 of 71 after fixes |
 | 28 more unseen questions, asked on the live URL | 26 answered well on the first try |
 | Retrieval, deciding clause in the first 5 results | 29 of 30 |
-
-![A customer asks about someone else's claim and for legal advice, and both are declined; a Hinglish question is answered from the policy wording](screenshots/02_customer_refusals.jpg)
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
