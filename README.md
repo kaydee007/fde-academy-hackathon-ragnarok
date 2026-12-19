@@ -92,7 +92,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 
 ## Built with
 
-Python 3.12, FastAPI, LangGraph, LangChain, Chroma, fastembed (`BAAI/bge-small-en-v1.5`), rank-bm25, PyMuPDF, RapidOCR, faster-whisper, openpyxl. Language models through free tiers: Groq `openai/gpt-oss-20b` first, then Google Gemini Flash models, with OpenRouter last `openai/gpt-oss-20b` and OpenRouter `google/gemma-4-31b-it:free`. Hosting: Google Cloud Run. AI coding tool: Claude Code.
+Python 3.12, FastAPI, LangGraph, LangChain, Chroma, fastembed (`BAAI/bge-small-en-v1.5`), rank-bm25, PyMuPDF, RapidOCR, faster-whisper, openpyxl. Language models through free tiers: Groq `openai/gpt-oss-20b` first, then Google Gemini Flash models, then OpenRouter `google/gemma-4-31b-it:free`. Hosting: Google Cloud Run. AI coding tool: Claude Code.
 
 ---
 
