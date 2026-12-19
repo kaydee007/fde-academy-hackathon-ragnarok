@@ -24,10 +24,21 @@ SYNONYMS = [(r"\brc( book)?\b|\bregistration (book|papers?|card)\b", "registrati
             (r"\bkitne din\b", "how many days"), (r"\bkitna\b", "how much"), (r"\bmilega\b", "be paid"), (r"\bpaani\b|\bpani\b", "water flood"),
             (r"\bgaadi\b|\bgadi\b", "car"), (r"\bshikayat\b", "complaint grievance"), (r"\b(photos?|pictures?)\b", "photographs photo assessment")]
 
+# Spoken Hindi arrives in Devanagari; add the English desk terms so keyword and vector search can match.
+DEVANAGARI = {"चोरी": "theft stolen", "गाड़ी": "car vehicle", "गाडी": "car vehicle", "कार": "car",
+              "दस्तावेज़": "documents", "दस्तावेज": "documents", "कागज़": "documents papers", "कागजात": "documents papers",
+              "डॉक्यूमेंट": "documents", "क्लेम": "claim", "दावा": "claim", "पॉलिसी": "policy", "बीमा": "insurance policy",
+              "एक्सीडेंट": "accident collision", "दुर्घटना": "accident collision", "टक्कर": "collision accident",
+              "पानी": "water flood", "बाढ़": "flood water", "इंजन": "engine", "टायर": "tyre", "शीशा": "glass windscreen",
+              "शिकायत": "complaint grievance", "कितना": "how much", "कितने दिन": "how many days", "दिन": "days",
+              "रिपोर्ट": "report intimation", "सूचना": "intimation", "गैराज": "garage", "कैशलेस": "cashless",
+              "मरम्मत": "repair", "पैसा": "amount payable", "भुगतान": "payment", "मंजूरी": "approval", "टो ": "towing"}
+
 
 def normalise(q):
-    """Add the desk's own words next to the customer's, including common Hinglish."""
+    """Add the desk's own words next to the customer's, including common Hinglish and Hindi in Devanagari."""
     extra = [new for old, new in SYNONYMS if re.search(old, q, re.I)]
+    extra += [new for word, new in DEVANAGARI.items() if word in q]
     return q + (" (" + "; ".join(extra) + ")" if extra else "")
 
 
